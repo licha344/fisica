@@ -1,439 +1,680 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VitalApp - Aplicación de Bienestar Integral</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>VitalApp — Demo</title>
+<style>
+  :root{
+    --bg:#f3f4f6;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent-blue:#2563eb;
+    --accent-green:#10b981;
+    --accent-orange:#f59e0b;
+    --accent-purple:#7c3aed;
+    --glass: rgba(255,255,255,0.85);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:var(--bg);color:#111827;}
+  .app{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding-bottom:96px;}
+  .container{width:100%;max-width:760px;padding:16px;}
+  .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(15,23,42,0.06);border:1px solid rgba(0,0,0,0.04);}
+  .header-banner{border-radius:12px;padding:26px;color:white;background:linear-gradient(90deg,#2563eb,#7c3aed);text-align:center;margin-bottom:14px;}
+  .grid{display:grid;gap:12px;}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr);}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr);}
+  .stats-card{padding:12px;border-radius:10px;background:var(--card);display:flex;flex-direction:column;gap:8px;border:1px solid rgba(0,0,0,0.04);}
+  .stat-top{display:flex;align-items:center;justify-content:space-between;}
+  .icon-circle{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;}
+  .green{background:var(--accent-green);}
+  .blue{background:var(--accent-blue);}
+  .orange{background:var(--accent-orange);}
+  .purple{background:var(--accent-purple);}
+  .stat-value{font-weight:700;font-size:1.35rem;}
+  .muted{color:var(--muted);font-size:0.9rem;}
+  .progress-outer{height:8px;background:#e6e9ee;border-radius:999px;overflow:hidden;}
+  .progress-inner{height:100%;background:var(--accent-green);width:30%;}
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:600;}
+  .btn-sm{padding:6px 10px;font-size:0.95rem;}
+  .btn-primary{background:linear-gradient(90deg,var(--accent-green),#059669);color:white;}
+  .btn-accent{background:var(--accent-blue);color:white;}
+  .btn-soft{background:#f3f4f6;border:1px solid #e9eef8;color:#111827;}
+  /* Bottom nav */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;height:72px;background:var(--card);display:flex;align-items:center;justify-content:center;border-top:1px solid rgba(0,0,0,0.06);}
+  .nav-inner{max-width:760px;width:100%;padding:8px 12px;display:flex;justify-content:space-around;}
+  .nav-item{flex:1;text-align:center;padding:6px;border-radius:10px;color:var(--muted);cursor:pointer;}
+  .nav-item.active{background:#eef2ff;color:#3730a3;font-weight:700;}
+  .small{font-size:0.82rem;}
+  /* Lists */
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:#fbfdff;border:1px solid rgba(0,0,0,0.03);}
+  /* Charts */
+  .chart-wrap{width:100%;height:220px;}
+  canvas{width:100%;height:100%;}
+  /* utilities */
+  .center{text-align:center;}
+  .space-y{display:flex;flex-direction:column;gap:12px;}
+  .pill{padding:6px 8px;border-radius:999px;background:#f8fafc;border:1px solid #eef2ff;font-weight:600;}
+  /* Responsive */
+  @media (min-width:880px){
+    .container{padding:22px;}
+  }
+</style>
 </head>
 <body>
+  <div class="app">
     <div class="container">
-        <!-- Dashboard Tab -->
-        <div id="dashboard-tab" class="tab-content">
-            <div class="gradient-header">
-                <h1>¡Hola! 👋</h1>
-                <p>Tu bienestar es nuestra prioridad</p>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-card-header">
-                        <div class="stat-icon green">📊</div>
-                        <div class="stat-value" id="dashboard-steps">7,842</div>
-                    </div>
-                    <p class="stat-title">Pasos hoy</p>
-                    <div class="progress-bar">
-                        <div class="progress-fill green" id="steps-progress" style="width: 78%"></div>
-                    </div>
-                    <p class="stat-unit">Meta: 10,000</p>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-card-header">
-                        <div class="stat-icon blue">💧</div>
-                        <div class="stat-value" id="dashboard-water">6</div>
-                    </div>
-                    <p class="stat-title">Agua consumida</p>
-                    <div class="progress-bar">
-                        <div class="progress-fill blue" id="water-progress" style="width: 75%"></div>
-                    </div>
-                    <p class="stat-unit">vasos (Meta: 8)</p>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-card-header">
-                        <div class="stat-icon orange">🎯</div>
-                        <div class="stat-value">1,850</div>
-                    </div>
-                    <p class="stat-title">Calorías</p>
-                    <div class="progress-bar">
-                        <div class="progress-fill orange" style="width: 85%"></div>
-                    </div>
-                    <p class="stat-unit">kcal consumidas</p>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-card-header">
-                        <div class="stat-icon purple">🏆</div>
-                        <div class="stat-value">12</div>
-                    </div>
-                    <p class="stat-title">Logros</p>
-                    <div class="progress-bar">
-                        <div class="progress-fill purple" style="width: 75%"></div>
-                    </div>
-                    <p class="stat-unit">esta semana</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">📈 Progreso Semanal</h3>
-                <div class="chart-container">
-                    <canvas id="weeklyChart"></canvas>
-                </div>
-            </div>
-
-            <div class="quick-actions">
-                <button class="action-btn red" onclick="changeTab('health')">
-                    <div class="action-btn-icon">🛡️</div>
-                    <div>Primeros Auxilios</div>
-                </button>
-                <button class="action-btn indigo" onclick="changeTab('health')">
-                    <div class="action-btn-icon">🧠</div>
-                    <div>Salud Mental</div>
-                </button>
-                <button class="action-btn green" onclick="changeTab('nutrition')">
-                    <div class="action-btn-icon">👨‍🍳</div>
-                    <div>Nutrición</div>
-                </button>
-            </div>
-        </div>
-
-        <!-- Activity Tab -->
-        <div id="activity-tab" class="tab-content hidden">
-            <div class="card">
-                <h3 class="card-title">Contador de Pasos</h3>
-                <div class="counter">
-                    <div class="counter-value green" id="steps-count">7842</div>
-                    <p class="counter-label">pasos hoy</p>
-                    <div class="progress-bar" style="margin-bottom: 16px;">
-                        <div class="progress-fill green" id="steps-progress-full" style="width: 78%"></div>
-                    </div>
-                    <div class="counter-buttons">
-                        <button class="counter-btn red" onclick="updateSteps(-100)">−</button>
-                        <button class="counter-btn green" onclick="updateSteps(100)">+</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Registro de Ejercicios</h3>
-                <div class="exercise-grid">
-                    <button class="exercise-btn" onclick="addExercise('Cardio', 30)">+ Cardio</button>
-                    <button class="exercise-btn" onclick="addExercise('Fuerza', 30)">+ Fuerza</button>
-                    <button class="exercise-btn" onclick="addExercise('Yoga', 30)">+ Yoga</button>
-                    <button class="exercise-btn" onclick="addExercise('Correr', 30)">+ Correr</button>
-                </div>
-                <div id="exercises-list"></div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Consumo de Agua</h3>
-                <div class="counter">
-                    <div class="counter-value blue" id="water-count">6</div>
-                    <p class="counter-label">vasos de agua</p>
-                    <div class="counter-buttons">
-                        <button class="counter-btn red" onclick="updateWater(-1)">−</button>
-                        <button class="counter-btn blue" onclick="updateWater(1)">+</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Estadísticas de Ejercicio</h3>
-                <div class="chart-container">
-                    <canvas id="exerciseChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- Nutrition Tab -->
-        <div id="nutrition-tab" class="tab-content hidden">
-            <div class="card">
-                <h3 class="card-title">📷 Análisis de Comidas</h3>
-                <button class="primary-btn" onclick="alert('Función de cámara activada')">
-                    📷 Tomar Foto de Comida
-                </button>
-                <div class="meal-grid" style="margin-top: 16px;">
-                    <button class="meal-btn" onclick="addMeal('Desayuno', 450)">
-                        <div class="meal-btn-title">Desayuno</div>
-                        <div class="meal-btn-calories">450 kcal</div>
-                    </button>
-                    <button class="meal-btn" onclick="addMeal('Almuerzo', 650)">
-                        <div class="meal-btn-title">Almuerzo</div>
-                        <div class="meal-btn-calories">650 kcal</div>
-                    </button>
-                    <button class="meal-btn" onclick="addMeal('Snack', 200)">
-                        <div class="meal-btn-title">Snack</div>
-                        <div class="meal-btn-calories">200 kcal</div>
-                    </button>
-                    <button class="meal-btn" onclick="addMeal('Cena', 550)">
-                        <div class="meal-btn-title">Cena</div>
-                        <div class="meal-btn-calories">550 kcal</div>
-                    </button>
-                </div>
-            </div>
-
-            <div id="meals-list-container" class="card hidden">
-                <h3 class="card-title">Comidas Registradas</h3>
-                <div id="meals-list"></div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Guías Nutricionales</h3>
-                <div class="guide-item">
-                    <div class="guide-icon">🥗</div>
-                    <div>
-                        <div class="guide-title">Alimentación Balanceada</div>
-                        <div class="guide-desc">Principios básicos de una dieta equilibrada</div>
-                    </div>
-                </div>
-                <div class="guide-item">
-                    <div class="guide-icon">👨‍🍳</div>
-                    <div>
-                        <div class="guide-title">Recetas Saludables</div>
-                        <div class="guide-desc">Ideas rápidas y nutritivas para cada comida</div>
-                    </div>
-                </div>
-                <div class="guide-item">
-                    <div class="guide-icon">⚖️</div>
-                    <div>
-                        <div class="guide-title">Control de Porciones</div>
-                        <div class="guide-desc">Aprende a medir tus porciones correctamente</div>
-                    </div>
-                </div>
-                <div class="guide-item">
-                    <div class="guide-icon">💧</div>
-                    <div>
-                        <div class="guide-title">Hidratación</div>
-                        <div class="guide-desc">Importancia del agua en tu dieta diaria</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Health Tab -->
-        <div id="health-tab" class="tab-content hidden">
-            <div class="card">
-                <h3 class="card-title" style="color: #dc2626;">🛡️ Primeros Auxilios</h3>
-                
-                <div class="emergency-item">
-                    <div class="emergency-header">
-                        <span class="emergency-icon">❤️</span>
-                        <h4 class="emergency-title">Emergencias Cardíacas</h4>
-                    </div>
-                    <p class="emergency-desc">RCP básico y uso de DEA</p>
-                    <div class="emergency-link">Ver guía detallada →</div>
-                </div>
-
-                <div class="emergency-item">
-                    <div class="emergency-header">
-                        <span class="emergency-icon">🫁</span>
-                        <h4 class="emergency-title">Atragantamiento</h4>
-                    </div>
-                    <p class="emergency-desc">Maniobra de Heimlich</p>
-                    <div class="emergency-link">Ver guía detallada →</div>
-                </div>
-
-                <div class="emergency-item">
-                    <div class="emergency-header">
-                        <span class="emergency-icon">🩹</span>
-                        <h4 class="emergency-title">Heridas y Cortes</h4>
-                    </div>
-                    <p class="emergency-desc">Control de hemorragias</p>
-                    <div class="emergency-link">Ver guía detallada →</div>
-                </div>
-
-                <div class="emergency-item">
-                    <div class="emergency-header">
-                        <span class="emergency-icon">🔥</span>
-                        <h4 class="emergency-title">Quemaduras</h4>
-                    </div>
-                    <p class="emergency-desc">Tratamiento inicial de quemaduras</p>
-                    <div class="emergency-link">Ver guía detallada →</div>
-                </div>
-
-                <div class="emergency-item">
-                    <div class="emergency-header">
-                        <span class="emergency-icon">🦴</span>
-                        <h4 class="emergency-title">Fracturas</h4>
-                    </div>
-                    <p class="emergency-desc">Inmovilización y traslado</p>
-                    <div class="emergency-link">Ver guía detallada →</div>
-                </div>
-
-                <div class="alert-box">
-                    <div class="alert-title">
-                        ⚠️ Números de Emergencia
-                    </div>
-                    <div class="alert-content">
-                        <p>🚑 Ambulancia: 107</p>
-                        <p>🚒 Bomberos: 100</p>
-                        <p>👮 Policía: 101</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title" style="color: #6366f1;">🧠 Salud Mental</h3>
-                
-                <div class="mental-health-grid">
-                    <button class="mental-health-btn purple">
-                        <div class="mental-health-icon">🧘‍♀️</div>
-                        <div class="mental-health-title">Meditación</div>
-                        <div class="mental-health-desc">5 min diarios</div>
-                    </button>
-                    <button class="mental-health-btn blue-light">
-                        <div class="mental-health-icon">🌬️</div>
-                        <div class="mental-health-title">Respiración</div>
-                        <div class="mental-health-desc">Ejercicios de calma</div>
-                    </button>
-                    <button class="mental-health-btn pink">
-                        <div class="mental-health-icon">💝</div>
-                        <div class="mental-health-title">Gratitud</div>
-                        <div class="mental-health-desc">Diario personal</div>
-                    </button>
-                    <button class="mental-health-btn yellow">
-                        <div class="mental-health-icon">🌟</div>
-                        <div class="mental-health-title">Mindfulness</div>
-                        <div class="mental-health-desc">Atención plena</div>
-                    </button>
-                </div>
-
-                <h4 style="margin: 16px 0 12px; font-weight: 600; color: #4b5563;">
-                    💡 Recursos para el Bienestar Mental
-                </h4>
-                
-                <div class="tip-item">
-                    <p class="tip-text">Técnicas de manejo del estrés y la ansiedad</p>
-                </div>
-                <div class="tip-item">
-                    <p class="tip-text">Estrategias para mejorar el sueño</p>
-                </div>
-                <div class="tip-item">
-                    <p class="tip-text">Ejercicios de relajación muscular progresiva</p>
-                </div>
-                <div class="tip-item">
-                    <p class="tip-text">Consejos para mantener relaciones saludables</p>
-                </div>
-
-                <div class="help-box">
-                    <h4 class="help-title">¿Necesitas ayuda profesional?</h4>
-                    <p class="help-desc">
-                        Si sientes que necesitas apoyo adicional, no dudes en contactar a un profesional.
-                    </p>
-                    <button class="help-btn">Encontrar ayuda cerca de ti</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Profile Tab -->
-        <div id="profile-tab" class="tab-content hidden">
-            <div class="profile-header">
-                <div class="profile-avatar">👤</div>
-                <h2 class="profile-title">Tu Perfil de Bienestar</h2>
-                <p class="profile-subtitle">Mantén el control de tu salud</p>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Resumen de Logros</h3>
-                <div class="achievements-grid">
-                    <div class="achievement-box green">
-                        <div class="achievement-value green">28</div>
-                        <div class="achievement-label green">Días activos</div>
-                    </div>
-                    <div class="achievement-box blue">
-                        <div class="achievement-value blue">156</div>
-                        <div class="achievement-label blue">Ejercicios completados</div>
-                    </div>
-                    <div class="achievement-box orange">
-                        <div class="achievement-value orange">12.5k</div>
-                        <div class="achievement-label orange">Calorías promedio</div>
-                    </div>
-                    <div class="achievement-box purple">
-                        <div class="achievement-value purple">7.8</div>
-                        <div class="achievement-label purple">Vasos de agua/día</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Configuración</h3>
-                
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-title">Recordatorios de agua</div>
-                        <div class="setting-desc">Cada 2 horas</div>
-                    </div>
-                    <div class="toggle active" onclick="toggleSetting(this)">
-                        <div class="toggle-circle"></div>
-                    </div>
-                </div>
-
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-title">Meta de pasos diarios</div>
-                        <div class="setting-desc">10,000 pasos</div>
-                    </div>
-                    <div class="toggle inactive" onclick="toggleSetting(this)">
-                        <div class="toggle-circle"></div>
-                    </div>
-                </div>
-
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-title">Notificaciones de ejercicio</div>
-                        <div class="setting-desc">Activadas</div>
-                    </div>
-                    <div class="toggle active" onclick="toggleSetting(this)">
-                        <div class="toggle-circle"></div>
-                    </div>
-                </div>
-
-                <div class="setting-item">
-                    <div>
-                        <div class="setting-title">Modo oscuro</div>
-                        <div class="setting-desc">Desactivado</div>
-                    </div>
-                    <div class="toggle inactive" onclick="toggleSetting(this)">
-                        <div class="toggle-circle"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Datos y Privacidad</h3>
-                <button class="data-btn">Exportar mis datos</button>
-                <button class="data-btn">Política de privacidad</button>
-                <button class="data-btn">Términos de servicio</button>
-            </div>
-        </div>
+      <!-- Content area -->
+      <div id="content-area">
+        <!-- Rendered by JS -->
+      </div>
     </div>
+  </div>
 
-    <!-- Navigation -->
-    <nav class="navigation">
-        <button class="nav-btn active" onclick="changeTab('dashboard')">
-            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-            </svg>
-            <span>Inicio</span>
-        </button>
-        <button class="nav-btn" onclick="changeTab('activity')">
-            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-            </svg>
-            <span>Actividad</span>
-        </button>
-        <button class="nav-btn" onclick="changeTab('nutrition')">
-            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path>
-            </svg>
-            <span>Nutrición</span>
-        </button>
-        <button class="nav-btn" onclick="changeTab('health')">
-            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-            </svg>
-            <span>Salud</span>
-        </button>
-        <button class="nav-btn" onclick="changeTab('profile')">
-            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-            </svg>
-            <span>Perfil</span>
-        </button>
-    </nav>
+  <!-- Bottom navigation -->
+  <div class="bottom-nav" aria-hidden="false">
+    <div class="nav-inner" role="navigation" aria-label="Navegación principal">
+      <div class="nav-item active" data-tab="dashboard">🏠<div class="small">Inicio</div></div>
+      <div class="nav-item" data-tab="activity">🏃<div class="small">Actividad</div></div>
+      <div class="nav-item" data-tab="nutrition">🍎<div class="small">Nutrición</div></div>
+      <div class="nav-item" data-tab="health">🩺<div class="small">Salud</div></div>
+      <div class="nav-item" data-tab="profile">👤<div class="small">Perfil</div></div>
+    </div>
+  </div>
 
-    <script src="script.js"></script>
+<script>
+/* -----------------------
+  Datos iniciales inventados
+   ----------------------- */
+const initialState = {
+  activeTab: 'dashboard',
+  steps: 7842,
+  water: 6,
+  calories: 1850,
+  exercises: [
+    { id: 1, type: 'Cardio', duration: 30, date: new Date().toLocaleString() },
+    { id: 2, type: 'Fuerza', duration: 45, date: new Date().toLocaleString() }
+  ],
+  meals: [
+    { id: 1, name: 'Desayuno', calories: 450, time: new Date().toLocaleTimeString() },
+    { id: 2, name: 'Almuerzo', calories: 650, time: new Date().toLocaleTimeString() }
+  ],
+  weeklyData: [
+    { day: 'Lun', steps: 8500, water: 8, calories: 1900 },
+    { day: 'Mar', steps: 7200, water: 6, calories: 1750 },
+    { day: 'Mié', steps: 9100, water: 9, calories: 2100 },
+    { day: 'Jue', steps: 6800, water: 5, calories: 1650 },
+    { day: 'Vie', steps: 8900, water: 7, calories: 1950 },
+    { day: 'Sáb', steps: 10200, water: 10, calories: 2200 },
+    { day: 'Dom', steps: 7842, water: 6, calories: 1850 }
+  ],
+  exerciseData: [
+    { name: 'Cardio', minutes: 180 },
+    { name: 'Fuerza', minutes: 120 },
+    { name: 'Yoga', minutes: 90 },
+    { name: 'Estiramientos', minutes: 60 }
+  ]
+};
+
+/* -----------------------
+  State management
+   ----------------------- */
+let state = loadState() || initialState;
+
+function saveState(){
+  try {
+    localStorage.setItem('vitalapp_state', JSON.stringify({
+      steps: state.steps,
+      water: state.water,
+      calories: state.calories,
+      exercises: state.exercises,
+      meals: state.meals
+    }));
+  } catch(e){}
+}
+function loadState(){
+  try {
+    const s = JSON.parse(localStorage.getItem('vitalapp_state') || 'null');
+    if(!s) return null;
+    return Object.assign({}, initialState, s);
+  } catch(e){
+    return null;
+  }
+}
+
+/* -----------------------
+  Renderers for each tab
+   ----------------------- */
+
+const root = document.getElementById('content-area');
+
+function render(){
+  // Clear
+  root.innerHTML = '';
+  // Top-level container
+  const wrapper = document.createElement('div');
+
+  // choose view
+  switch(state.activeTab){
+    case 'dashboard': wrapper.appendChild(renderDashboard()); break;
+    case 'activity': wrapper.appendChild(renderActivity()); break;
+    case 'nutrition': wrapper.appendChild(renderNutrition()); break;
+    case 'health': wrapper.appendChild(renderHealth()); break;
+    case 'profile': wrapper.appendChild(renderProfile()); break;
+    default: wrapper.appendChild(renderDashboard()); break;
+  }
+
+  root.appendChild(wrapper);
+  attachNavListeners();
+  saveState();
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  const div = document.createElement('div');
+  div.className = 'space-y';
+
+  // Banner
+  const banner = document.createElement('div');
+  banner.className = 'card header-banner';
+  banner.innerHTML = `<h1 style="margin:0;font-size:1.4rem;">¡Hola! 👋</h1><div style="opacity:0.9;margin-top:6px;">Tu bienestar es nuestra prioridad</div>`;
+  div.appendChild(banner);
+
+  // Stats grid
+  const g = document.createElement('div');
+  g.className = 'grid cols-2';
+  g.style.marginBottom = '6px';
+
+  // Steps card
+  g.appendChild(createStatsCard('🏃', 'Pasos hoy', formatNumber(state.steps), 'Meta: 10,000', state.steps/10000*100, 'green'));
+  // Water
+  g.appendChild(createStatsCard('💧', 'Agua consumida', state.water + ' vasos', 'Meta: 8', state.water/8*100, 'blue'));
+  // Calories
+  g.appendChild(createStatsCard('🎯', 'Calorías', state.calories + ' kcal', '', 85, 'orange'));
+  // Achievements
+  g.appendChild(createStatsCard('🏆', 'Logros', '12', 'esta semana', 75, 'purple'));
+
+  div.appendChild(g);
+
+  // Weekly progress (line chart)
+  const progressCard = document.createElement('div');
+  progressCard.className = 'card';
+  progressCard.style.marginTop = '6px';
+  progressCard.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><strong style="font-size:1rem;">📈 Progreso Semanal</strong><span class="muted"> (pasos)</span></div><div class="chart-wrap"><canvas id="lineChart"></canvas></div>`;
+  div.appendChild(progressCard);
+
+  // Quick action buttons
+  const actions = document.createElement('div');
+  actions.className = 'grid cols-3';
+  actions.style.marginTop = '12px';
+  actions.innerHTML = `
+    <button class="btn btn-soft" id="btn-first-aid">🛡️ Primeros Auxilios</button>
+    <button class="btn btn-soft" id="btn-mental">🧠 Salud Mental</button>
+    <button class="btn btn-soft" id="btn-nutrition">👨‍🍳 Nutrición</button>
+  `;
+  div.appendChild(actions);
+
+  // draw line chart after inserted
+  setTimeout(()=> drawLineChart('lineChart', state.weeklyData), 0);
+
+  // attach quick action events
+  setTimeout(()=>{
+    document.getElementById('btn-first-aid').onclick = ()=> switchTab('health');
+    document.getElementById('btn-mental').onclick = ()=> switchTab('health');
+    document.getElementById('btn-nutrition').onclick = ()=> switchTab('nutrition');
+  }, 0);
+
+  return div;
+}
+
+function createStatsCard(icon, title, value, unit, progress, color){
+  const card = document.createElement('div');
+  card.className = 'stats-card card';
+  card.innerHTML = `
+    <div class="stat-top">
+      <div class="icon-circle ${color}">${icon}</div>
+      <div class="stat-value">${value}</div>
+    </div>
+    <div class="muted">${title}</div>
+    <div class="progress-outer" aria-hidden="true" style="margin-top:6px;">
+      <div class="progress-inner" style="width:${Math.min(100,Math.max(0,progress))}%"></div>
+    </div>
+    <div class="muted small" style="margin-top:6px;">${unit || ''}</div>
+  `;
+  return card;
+}
+
+/* ---------- Activity ---------- */
+function renderActivity(){
+  const div = document.createElement('div');
+  div.className = 'space-y';
+
+  // Steps card with controls
+  const stepsCard = document.createElement('div');
+  stepsCard.className = 'card';
+  stepsCard.innerHTML = `
+    <h3 style="margin:0 0 8px 0;">Contador de Pasos</h3>
+    <div style="text-align:center;">
+      <div style="font-size:2rem;font-weight:700;color:var(--accent-green)">${formatNumber(state.steps)}</div>
+      <div class="muted">pasos hoy</div>
+      <div style="margin:10px 0;" class="progress-outer">
+        <div class="progress-inner" style="width:${Math.min(100,(state.steps/10000*100))}%"></div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:10px;">
+        <button class="btn btn-sm" id="decreaseSteps">-100</button>
+        <button class="btn btn-sm btn-primary" id="increaseSteps">+100</button>
+      </div>
+    </div>
+  `;
+  div.appendChild(stepsCard);
+
+  // Exercises registry
+  const exCard = document.createElement('div');
+  exCard.className = 'card';
+  exCard.innerHTML = `
+    <h3 style="margin:0 0 8px 0;">Registro de Ejercicios</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px;">
+      <button class="btn btn-soft" data-ex="Cardio">+ Cardio</button>
+      <button class="btn btn-soft" data-ex="Fuerza">+ Fuerza</button>
+      <button class="btn btn-soft" data-ex="Yoga">+ Yoga</button>
+      <button class="btn btn-soft" data-ex="Correr">+ Correr</button>
+    </div>
+    <div id="recentExercises"></div>
+  `;
+  div.appendChild(exCard);
+
+  // Water card
+  const waterCard = document.createElement('div');
+  waterCard.className = 'card';
+  waterCard.innerHTML = `
+    <h3 style="margin:0 0 8px 0;">Consumo de Agua</h3>
+    <div style="text-align:center;">
+      <div style="font-size:1.6rem;font-weight:700;color:var(--accent-blue)">${state.water} / 8</div>
+      <div class="muted">vasos de agua</div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:10px;">
+        <button class="btn btn-sm" id="decWater">-</button>
+        <button class="btn btn-sm btn-accent" id="incWater">+</button>
+      </div>
+    </div>
+  `;
+  div.appendChild(waterCard);
+
+  // Exercise stats chart
+  const chartCard = document.createElement('div');
+  chartCard.className = 'card';
+  chartCard.innerHTML = `<h3 style="margin:0 0 8px 0;">Estadísticas de Ejercicio</h3><div class="chart-wrap"><canvas id="barChart"></canvas></div>`;
+  div.appendChild(chartCard);
+
+  // Attach handlers
+  setTimeout(()=>{
+    document.getElementById('increaseSteps').onclick = ()=> { state.steps += 100; render(); };
+    document.getElementById('decreaseSteps').onclick = ()=> { state.steps = Math.max(0, state.steps - 100); render(); };
+
+    // exercise buttons
+    exCard.querySelectorAll('[data-ex]').forEach(btn=>{
+      btn.onclick = () => { addExercise(btn.dataset.ex,30); render(); };
+    });
+
+    // water
+    document.getElementById('incWater').onclick = ()=> { state.water = state.water + 1; render(); };
+    document.getElementById('decWater').onclick = ()=> { state.water = Math.max(0, state.water - 1); render(); };
+
+    // render recent exercises
+    renderRecentExercises();
+    // draw bar chart
+    drawBarChart('barChart', state.exerciseData);
+  }, 0);
+
+  return div;
+}
+
+function renderRecentExercises(){
+  const container = document.getElementById('recentExercises');
+  if(!container) return;
+  container.innerHTML = '';
+  if(state.exercises.length === 0){
+    container.innerHTML = `<div class="muted">No hay ejercicios registrados.</div>`;
+    return;
+  }
+  const list = state.exercises.slice(-5).reverse();
+  list.forEach(it=>{
+    const el = document.createElement('div');
+    el.className = 'list-item';
+    el.innerHTML = `<div><strong>${it.type}</strong><div class="muted small">${it.date}</div></div><div class="muted">${it.duration} min</div>`;
+    container.appendChild(el);
+  });
+}
+
+/* ---------- Nutrition ---------- */
+function renderNutrition(){
+  const div = document.createElement('div');
+  div.className = 'space-y';
+
+  // Camera / analyze mock
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="font-size:1.1rem;font-weight:700;">📷 Análisis de Comidas</div>
+      <div class="muted">Tomar foto y estimar calorías</div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;">
+      <button class="btn btn-primary" id="takePhoto">📷 Tomar Foto de Comida</button>
+    </div>
+    <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <button class="btn btn-soft meal-btn" data-name="Desayuno" data-cal="450">Desayuno · 450 kcal</button>
+      <button class="btn btn-soft meal-btn" data-name="Almuerzo" data-cal="650">Almuerzo · 650 kcal</button>
+      <button class="btn btn-soft meal-btn" data-name="Snack" data-cal="200">Snack · 200 kcal</button>
+      <button class="btn btn-soft meal-btn" data-name="Cena" data-cal="550">Cena · 550 kcal</button>
+    </div>
+  `;
+  div.appendChild(card);
+
+  // Meals registered
+  const mealsCard = document.createElement('div');
+  mealsCard.className = 'card';
+  mealsCard.innerHTML = `<h3 style="margin:0 0 8px 0;">Comidas Registradas</h3><div id="mealsList"></div>`;
+  div.appendChild(mealsCard);
+
+  // Guides
+  const guidesCard = document.createElement('div');
+  guidesCard.className = 'card';
+  guidesCard.innerHTML = `<h3 style="margin:0 0 8px 0;">Guías Nutricionales</h3>
+    <div style="display:grid;gap:8px;">
+      <div style="padding:8px;border-radius:8px;background:#fef3c7;">🥗 Alimentación Balanceada — Principios básicos</div>
+      <div style="padding:8px;border-radius:8px;background:#eef2ff;">👨‍🍳 Recetas Saludables — Ideas rápidas</div>
+      <div style="padding:8px;border-radius:8px;background:#f0fdf4;">⚖️ Control de Porciones — Medición</div>
+      <div style="padding:8px;border-radius:8px;background:#ecfeff;">💧 Hidratación — Importancia del agua</div>
+    </div>
+  `;
+  div.appendChild(guidesCard);
+
+  // Attach handlers
+  setTimeout(()=>{
+    document.getElementById('takePhoto').onclick = ()=> alert('Función de cámara simulada (demo).');
+    document.querySelectorAll('.meal-btn').forEach(btn=>{
+      btn.onclick = ()=> { addMeal(btn.dataset.name, parseInt(btn.dataset.cal)); render(); };
+    });
+    renderMealsList();
+  }, 0);
+
+  return div;
+}
+
+function renderMealsList(){
+  const container = document.getElementById('mealsList');
+  if(!container) return;
+  container.innerHTML = '';
+  if(state.meals.length === 0){
+    container.innerHTML = `<div class="muted">No se han registrado comidas.</div>`;
+    return;
+  }
+  state.meals.slice(-6).reverse().forEach(meal=>{
+    const el = document.createElement('div');
+    el.className = 'list-item';
+    el.innerHTML = `<div><strong>${meal.name}</strong><div class="muted small">${meal.time}</div></div><div style="color:var(--accent-orange);font-weight:700">${meal.calories} kcal</div>`;
+    container.appendChild(el);
+  });
+}
+
+/* ---------- Health ---------- */
+function renderHealth(){
+  const div = document.createElement('div');
+  div.className = 'space-y';
+
+  const firstAid = document.createElement('div');
+  firstAid.className = 'card';
+  firstAid.innerHTML = `<h3 style="margin:0 0 8px 0;color:#b91c1c;">🛡️ Primeros Auxilios</h3>`;
+  const emergencies = [
+    { title: 'Emergencias Cardíacas', action: 'RCP básico y uso de DEA', icon:'❤️' },
+    { title: 'Atragantamiento', action: 'Maniobra de Heimlich', icon:'🫁' },
+    { title: 'Heridas y Cortes', action: 'Control de hemorragias', icon:'🩹' },
+    { title: 'Quemaduras', action: 'Tratamiento inicial de quemaduras', icon:'🔥' },
+    { title: 'Fracturas', action: 'Inmovilización y traslado', icon:'🦴' }
+  ];
+  emergencies.forEach(e=>{
+    const el = document.createElement('div');
+    el.style.marginBottom='8px';
+    el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><div style="font-size:1.4rem;">${e.icon}</div><div><strong style="color:#991b1b">${e.title}</strong><div class="muted small">${e.action}</div></div></div>`;
+    firstAid.appendChild(el);
+  });
+  firstAid.innerHTML += `<div style="margin-top:8px;padding:10px;background:#fee2e2;border-radius:8px;"><strong>Números de Emergencia</strong><div class="muted" style="margin-top:6px;">🚑 Ambulancia: 107 · 🚒 Bomberos: 100 · 👮 Policía: 101</div></div>`;
+  div.appendChild(firstAid);
+
+  // Mental health
+  const mental = document.createElement('div');
+  mental.className = 'card';
+  mental.innerHTML = `<h3 style="margin:0 0 8px 0;color:#4f46e5;">🧠 Salud Mental</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px;">
+      <button class="btn btn-soft">🧘 Meditación</button>
+      <button class="btn btn-soft">🌬️ Respiración</button>
+      <button class="btn btn-soft">💝 Gratitud</button>
+      <button class="btn btn-soft">🌟 Mindfulness</button>
+    </div>
+    <div style="background:linear-gradient(90deg,#4f46e5,#7c3aed);color:white;padding:12px;border-radius:8px;">
+      <strong>¿Necesitas ayuda profesional?</strong><div class="muted" style="opacity:0.9;margin-top:6px;">Si sientes que necesitas apoyo adicional, contacta a un profesional.</div>
+      <div style="margin-top:8px;"><button class="btn btn-sm" style="background:white;color:#4f46e5;border-radius:8px;padding:8px 10px;" onclick="alert('Buscador de ayuda simulado (demo).')">Encontrar ayuda</button></div>
+    </div>
+  `;
+  div.appendChild(mental);
+
+  return div;
+}
+
+/* ---------- Profile ---------- */
+function renderProfile(){
+  const div = document.createElement('div');
+  div.className = 'space-y';
+
+  const profileBanner = document.createElement('div');
+  profileBanner.className = 'card';
+  profileBanner.innerHTML = `<div style="text-align:center;"><div style="width:80px;height:80px;border-radius:999px;background:rgba(255,255,255,0.12);margin:0 auto 8px auto;display:flex;align-items:center;justify-content:center;"><div style="font-size:28px;">👤</div></div><h2 style="margin:0;">Tu Perfil de Bienestar</h2><div class="muted">Mantén el control de tu salud</div></div>`;
+  div.appendChild(profileBanner);
+
+  const achievements = document.createElement('div');
+  achievements.className = 'card';
+  achievements.innerHTML = `<h3 style="margin:0 0 8px 0;">Resumen de Logros</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div style="padding:12px;border-radius:8px;background:#ecfdf5;text-align:center;"><div style="font-size:1.4rem;font-weight:700;color:#10b981">28</div><div class="muted">Días activos</div></div>
+      <div style="padding:12px;border-radius:8px;background:#eff6ff;text-align:center;"><div style="font-size:1.4rem;font-weight:700;color:#2563eb">156</div><div class="muted">Ejercicios completados</div></div>
+      <div style="padding:12px;border-radius:8px;background:#fff7ed;text-align:center;"><div style="font-size:1.4rem;font-weight:700;color:#f59e0b">12.5k</div><div class="muted">Calorías promedio</div></div>
+      <div style="padding:12px;border-radius:8px;background:#f3e8ff;text-align:center;"><div style="font-size:1.4rem;font-weight:700;color:#7c3aed">7.8</div><div class="muted">Vasos/día</div></div>
+    </div>`;
+  div.appendChild(achievements);
+
+  const settings = document.createElement('div');
+  settings.className = 'card';
+  settings.innerHTML = `<h3 style="margin:0 0 8px 0;">Configuración</h3>
+    <div style="display:grid;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fbfdff;"><div><strong>Recordatorios de agua</strong><div class="muted small">Cada 2 horas</div></div><div class="pill">ON</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fbfdff;"><div><strong>Meta de pasos</strong><div class="muted small">10,000 pasos</div></div><div class="pill">10k</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fbfdff;"><div><strong>Modo oscuro</strong><div class="muted small">Desactivado</div></div><div class="pill">OFF</div></div>
+    </div>`;
+  div.appendChild(settings);
+
+  const privacy = document.createElement('div');
+  privacy.className = 'card';
+  privacy.innerHTML = `<h3 style="margin:0 0 8px 0;">Datos y Privacidad</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn btn-soft" onclick="downloadData()">Exportar mis datos</button>
+      <button class="btn btn-soft" onclick="alert('Política de privacidad (demo).')">Política de privacidad</button>
+      <button class="btn btn-soft" onclick="alert('Términos de servicio (demo).')">Términos de servicio</button>
+    </div>`;
+  div.appendChild(privacy);
+
+  return div;
+}
+
+/* -----------------------
+  Utilities & actions
+   ----------------------- */
+function switchTab(tab){
+  state.activeTab = tab;
+  // update bottom nav
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.tab === tab);
+  });
+  render();
+}
+
+function attachNavListeners(){
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.onclick = ()=> {
+      const tab = n.dataset.tab;
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-item').forEach(x=> x.classList.toggle('active', x === n));
+      render();
+    };
+  });
+}
+
+function addExercise(type, duration){
+  const ex = { id: Date.now(), type, duration, date: new Date().toLocaleString() };
+  state.exercises.push(ex);
+  saveState();
+}
+
+function addMeal(name, estimatedCalories){
+  const meal = { id: Date.now(), name, calories: estimatedCalories, time: new Date().toLocaleTimeString() };
+  state.meals.push(meal);
+  saveState();
+}
+
+function formatNumber(n){
+  return n.toLocaleString();
+}
+
+function downloadData(){
+  const payload = JSON.stringify({
+    steps: state.steps,
+    water: state.water,
+    calories: state.calories,
+    exercises: state.exercises,
+    meals: state.meals
+  }, null, 2);
+  const blob = new Blob([payload], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'vitalapp-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* -----------------------
+  Charts (Canvas simple)
+   ----------------------- */
+
+function drawLineChart(canvasId, data){
+  const c = document.getElementById(canvasId);
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  // adjust for high DPI
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width * dpr;
+  c.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  // clear
+  ctx.clearRect(0,0,rect.width,rect.height);
+  // padding
+  const pad = {l:36,t:20,r:20,b:36};
+  const w = rect.width - pad.l - pad.r;
+  const h = rect.height - pad.t - pad.b;
+  // x positions
+  const maxSteps = Math.max(...data.map(d=>d.steps));
+  const minSteps = Math.min(...data.map(d=>d.steps));
+  const xs = data.map((_,i)=> pad.l + (w/(data.length-1))*i);
+  const ys = data.map(d=> pad.t + h - ((d.steps - minSteps) / (maxSteps - minSteps || 1))*h );
+  // grid lines
+  ctx.strokeStyle = '#eef2ff'; ctx.lineWidth = 1;
+  for(let i=0;i<=4;i++){
+    const y = pad.t + (h/4)*i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+  }
+  // line path
+  ctx.beginPath();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#10b981';
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for(let i=0;i<xs.length;i++){
+    if(i===0) ctx.moveTo(xs[i], ys[i]);
+    else ctx.lineTo(xs[i], ys[i]);
+  }
+  ctx.stroke();
+  // points
+  ctx.fillStyle = '#059669';
+  for(let i=0;i<xs.length;i++){
+    ctx.beginPath(); ctx.arc(xs[i], ys[i], 3.6, 0, Math.PI*2); ctx.fill();
+  }
+  // x labels
+  ctx.fillStyle = '#374151'; ctx.font = '12px system-ui';
+  for(let i=0;i<data.length;i++){
+    const lab = data[i].day;
+    ctx.fillText(lab, xs[i]-10, pad.t + h + 20);
+  }
+  // y labels (min/max)
+  ctx.fillStyle = '#6b7280'; ctx.font = '11px system-ui';
+  ctx.fillText(formatNumber(maxSteps), 6, pad.t + 10);
+  ctx.fillText(formatNumber(minSteps), 6, pad.t + h + 4);
+}
+
+function drawBarChart(canvasId, data){
+  const c = document.getElementById(canvasId);
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width * dpr; c.height = rect.height * dpr; ctx.scale(dpr, dpr);
+  ctx.clearRect(0,0,rect.width,rect.height);
+  const pad = {l:36,t:20,r:20,b:36};
+  const w = rect.width - pad.l - pad.r;
+  const h = rect.height - pad.t - pad.b;
+  const maxVal = Math.max(...data.map(d=>d.minutes));
+  const barWidth = (w / data.length)*0.6;
+  data.forEach((d,i)=>{
+    const x = pad.l + (w/(data.length))*i + ( (w/data.length) - barWidth)/2;
+    const barH = (d.minutes / (maxVal || 1)) * h;
+    const y = pad.t + h - barH;
+    // draw bar
+    ctx.fillStyle = '#3b82f6';
+    roundRect(ctx, x, y, barWidth, barH, 6);
+    ctx.fill();
+    // label
+    ctx.fillStyle = '#374151'; ctx.font = '12px system-ui';
+    ctx.fillText(d.name, x - 6, pad.t + h + 18);
+    // value
+    ctx.fillStyle = '#111827'; ctx.font = '11px system-ui';
+    ctx.fillText(d.minutes + ' min', x, y - 6);
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+/* -----------------------
+  Init
+   ----------------------- */
+(function init(){
+  // apply nav active states
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.tab === state.activeTab);
+  });
+  render();
+})();
+
+</script>
 </body>
 </html>
